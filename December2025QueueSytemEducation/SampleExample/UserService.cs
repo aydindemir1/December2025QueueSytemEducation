@@ -14,6 +14,7 @@ namespace December2025QueueSytemEducation.SampleExample
             // Observer Design Pattern
             // Mediator Design Pattern
 
+           
             userRepository.Create(user);
 
             userSubject.Notify(user);
