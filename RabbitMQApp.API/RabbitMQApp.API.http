@@ -1,0 +1,6 @@
+@RabbitMQApp.API_HostAddress = http://localhost:5225
+
+Post {{RabbitMQApp.API_HostAddress}}/api/users/
+Accept: application/json
+
+###

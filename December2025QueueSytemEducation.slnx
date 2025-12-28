@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="December2025QueueSytemEducation/December2025QueueSytemEducation.csproj" />
-  <Project Path="RabbitMQExample/RabbitMQExample.csproj" />
+  <Project Path="Bus.Shared/Bus.Shared.csproj" Id="5e468d66-5627-4346-a1d6-a5274756ddf6" />
+  <Project Path="RabbitMQApp.API/RabbitMQApp.API.csproj" Id="5e7c5c0a-c2d8-458c-835d-6ca7f6137752" />
 </Solution>
