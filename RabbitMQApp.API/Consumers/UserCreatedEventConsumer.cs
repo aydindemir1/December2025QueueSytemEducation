@@ -15,12 +15,28 @@ namespace RabbitMQApp.API.Consumers
         public override async Task StartAsync(CancellationToken cancellationToken)
         {
 
+            var exchangeName = RabbitMqBusService.GetExchangeName<UserCreatedEvent>();
+
+
             _channel = await busService.CreateChannel();
 
-            await _channel!.QueueDeclareAsync(queue: "api-user.created.event-queue", durable: true, exclusive: true, autoDelete: false, arguments: null, cancellationToken: cancellationToken);
+            await _channel!.ExchangeDeclareAsync(
+                exchange: exchangeName,
+                type: ExchangeType.Fanout,
+                durable: true,
+                autoDelete: false,
+                arguments: null,
+                cancellationToken: cancellationToken);
 
 
-            await _channel.QueueBindAsync(queue: "api-user.created.event-queue", exchange: "user.created.event-exchange", routingKey: string.Empty, arguments: null, cancellationToken: cancellationToken);
+           
+
+           
+
+            await _channel!.QueueDeclareAsync(queue: "api-user.created.event-queue", durable: true, exclusive: false, autoDelete: false, arguments: null, cancellationToken: cancellationToken);
+
+
+            await _channel.QueueBindAsync(queue: "api-user.created.event-queue", exchange: exchangeName, routingKey: string.Empty, arguments: null, cancellationToken: cancellationToken);
 
 
             await base.StartAsync(cancellationToken);
@@ -41,7 +57,7 @@ namespace RabbitMQApp.API.Consumers
 
             consumer.ReceivedAsync += Consumer_ReceivedAsync;
 
-            await _channel!.BasicConsumeAsync(queue: "api-user.created.event-queue", autoAck: true, consumerTag: "user.created.event-consumer.tag",consumer: consumer, cancellationToken: stoppingToken);
+            await _channel!.BasicConsumeAsync(queue: "api-user.created.event-queue", autoAck: true, consumerTag: "worker-service-1-consumer.tag",consumer: consumer, cancellationToken: stoppingToken);
 
 
             //push ( rabbbitMQ)

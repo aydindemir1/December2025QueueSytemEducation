@@ -24,16 +24,16 @@ builder.Services.AddSingleton<ServiceBusOption>(sp =>
 
 builder.Services.AddScoped<UserService>();
 
-builder.Services.AddSingleton<IBusService, RabbitMQBusService>(sp=>
+builder.Services.AddSingleton<IBusService, RabbitMqBusService>(sp=>
 {
       ServiceBusOption serviceBusOption = sp.GetRequiredService<ServiceBusOption>();
-      var rabbitMqBus = new RabbitMQBusService(serviceBusOption);
+      RabbitMqBusService rabbitMqBus = new RabbitMqBusService(serviceBusOption);
       rabbitMqBus.Init().Wait();
-      return rabbitMqBus;
+      rabbitMqBus.CreateChannel().Wait();
+    return rabbitMqBus;
 });
 
 builder.Services.AddHostedService<UserCreatedEventConsumer>();
-builder.Services.AddHostedService<UserCreatedEventConsumer2>();
 
 var app = builder.Build();
 
