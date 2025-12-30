@@ -2,14 +2,16 @@
 using Bus.Shared.Events;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using RabbitMQApp.API.Repositories;
 using RabbitMQApp.API.Services;
+using System.Text;
 using System.Text.Json;
 
 namespace RabbitMQApp.API.Consumers
 {
 
     // Singleton > Scoped > Transient
-    public class UserCreatedEventConsumer(IBusService busService) : BackgroundService
+    public class UserCreatedEventConsumer(IBusService busService, IServiceProvider serviceProvider) : BackgroundService
     {
         private IChannel? _channel;
         public override async Task StartAsync(CancellationToken cancellationToken)
@@ -64,14 +66,49 @@ namespace RabbitMQApp.API.Consumers
             //pull (Kafka,Redis)
         }
 
-        private  Task Consumer_ReceivedAsync(object sender, BasicDeliverEventArgs @event)
+        private async  Task Consumer_ReceivedAsync(object sender, BasicDeliverEventArgs @event)
         {
-            string eventAsJsonString = System.Text.Encoding.UTF8.GetString(@event.Body.ToArray());
+            using var scope = serviceProvider.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            //inbox pattern
+            //Idempotency behavior
 
 
-            var userCreatedEvent = JsonSerializer.Deserialize<UserCreatedEvent>(eventAsJsonString);
-            Console.WriteLine($"User Created Event Consumed in API Service: {userCreatedEvent?.UserName} - {userCreatedEvent?.Email}");
-            return Task.CompletedTask;
+            if (!@event.BasicProperties.Headers!.TryGetValue("idempotency-key", out object? idemptencyKey))
+                //throw new exception with no idempotency key
+                throw new Exception("Idempotency key is missing in message headers.");
+
+            var idempotencyKey = Guid.Parse(idemptencyKey!.ToString()!);
+
+            string eventData = Encoding.UTF8.GetString(@event.Body.ToArray());
+
+            bool hasIdempotency = dbContext.Idempotencies.Any(x =>
+                x.Key == idempotencyKey && x.EventType == EventType.UserCreated);
+
+            if (hasIdempotency)
+            {
+                await _channel!.BasicNackAsync(@event.DeliveryTag, true, false);
+                return;
+            }
+
+
+            var inbox = new Inbox
+            {
+                EventType = EventType.UserCreated,
+                CreatedAt = DateTime.UtcNow,
+                EventData = eventData,
+                IsProcess = false
+            };
+
+            await dbContext.Inboxes.AddAsync(inbox);
+
+            await dbContext.Idempotencies.AddAsync(new Idempotency
+            { Created = DateTime.UtcNow, EventType = EventType.UserCreated, Key = idempotencyKey });
+
+
+            await dbContext.SaveChangesAsync();
+            await _channel!.BasicAckAsync(@event.DeliveryTag, false);
         }
     }
 }

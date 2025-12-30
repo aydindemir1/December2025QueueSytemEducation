@@ -1,12 +1,18 @@
 using Bus.Shared;
 using Bus.Shared.Events;
 using Bus.Shared.Options;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RabbitMQApp.API.Consumers;
+using RabbitMQApp.API.Repositories;
 using RabbitMQApp.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServer"));
+});
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -34,6 +40,8 @@ builder.Services.AddSingleton<IBusService, RabbitMqBusService>(sp=>
 });
 
 builder.Services.AddHostedService<UserCreatedEventConsumer>();
+builder.Services.AddHostedService<UserCreatedEventOutboxConsumer>();
+builder.Services.AddHostedService<UserCreatedEventInboxConsumer>();
 
 var app = builder.Build();
 

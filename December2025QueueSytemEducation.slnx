@@ -1,5 +1,4 @@
 <Solution>
   <Project Path="Bus.Shared/Bus.Shared.csproj" Id="5e468d66-5627-4346-a1d6-a5274756ddf6" />
   <Project Path="RabbitMQApp.API/RabbitMQApp.API.csproj" Id="5e7c5c0a-c2d8-458c-835d-6ca7f6137752" />
-  <Project Path="WorkerService1/WorkerService1.csproj" Id="ba9ab66b-67c3-446b-aa86-17866c22a4fd" />
 </Solution>
