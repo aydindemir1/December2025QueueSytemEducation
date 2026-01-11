@@ -1,5 +1,6 @@
 <Solution>
-  <Project Path="Bus.Shared/Bus.Shared.csproj" Id="5e468d66-5627-4346-a1d6-a5274756ddf6" />
-  <Project Path="DeadLetterExchangeExampleConsole.App/DeadLetterExchangeExampleConsole.App.csproj" Id="08c59ac9-ccb5-400a-acaa-15c82cbecb17" />
-  <Project Path="RabbitMQApp.API/RabbitMQApp.API.csproj" Id="5e7c5c0a-c2d8-458c-835d-6ca7f6137752" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="KafkaApp.API/KafkaApp.API.csproj" Id="05025894-d3b7-4f9b-88fc-32c7a3aa0d2e" />
 </Solution>
