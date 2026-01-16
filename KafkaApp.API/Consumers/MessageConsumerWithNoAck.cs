@@ -12,10 +12,12 @@ namespace KafkaApp.API.Consumers
             {
                 BootstrapServers = configuration["Kafka:BootstrapServers"],
                 GroupId = "a",
-                AutoOffsetReset = AutoOffsetReset.Earliest
+                AutoOffsetReset = AutoOffsetReset.Earliest,
+                EnableAutoCommit = false
+                //IsolationLevel = IsolationLevel.ReadCommitted
             };
             consumer = new ConsumerBuilder<Null, string>(consumerConfig).Build();
-            consumer.Subscribe("topic1");
+            consumer.Subscribe("topic-at-least-once");
             return base.StartAsync(cancellationToken);
         }
 
