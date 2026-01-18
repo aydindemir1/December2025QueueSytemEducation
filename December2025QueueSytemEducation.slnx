@@ -1,6 +1,6 @@
 <Solution>
+  <Project Path="../RedisApp/RedisApp.csproj" Id="a9350d3d-1cb9-4ab6-8038-f2d7608c1d47" />
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="KafkaApp.API/KafkaApp.API.csproj" Id="05025894-d3b7-4f9b-88fc-32c7a3aa0d2e" />
 </Solution>
