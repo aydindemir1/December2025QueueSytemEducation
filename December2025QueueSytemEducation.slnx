@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="../RedisApp/RedisApp.csproj" Id="a9350d3d-1cb9-4ab6-8038-f2d7608c1d47" />
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
+  <Project Path="RedisApp/RedisApp.csproj" />
 </Solution>
